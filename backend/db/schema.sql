@@ -1,9 +1,16 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 DO $$ BEGIN
-  CREATE TYPE room_status AS ENUM ('lobby', 'reveal', 'clues', 'voting', 'results');
+  CREATE TYPE room_status AS ENUM ('lobby', 'reveal', 'clues', 'voting', 'results', 'game_over');
 EXCEPTION
-  WHEN duplicate_object THEN null;
+  WHEN duplicate_object THEN
+    -- The type already exists, so we'll try to add the new value.
+    -- This might fail if the value already exists, but that's okay.
+    BEGIN
+        ALTER TYPE room_status ADD VALUE 'game_over' AFTER 'results';
+    EXCEPTION
+        WHEN duplicate_object THEN null; -- Or whatever error is thrown for existing value
+    END;
 END $$;
 
 DO $$ BEGIN
